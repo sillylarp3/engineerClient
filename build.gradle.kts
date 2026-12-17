@@ -264,10 +264,11 @@ dependencies {
     implementation("maven.modrinth:hypixel-mod-api:1.0.2+build.1+mc26.1")
     "include"("maven.modrinth:hypixel-mod-api:1.0.2+build.1+mc26.1")
 
-    // Odin code in src/odin (BSD 3-Clause); its own deps.
+    // Commodore command builder; bundled as a library, not the Odin mod/API.
     implementation("com.github.stivais:Commodore:1.0.1")
     "include"("com.github.stivais:Commodore:1.0.1")
-    bundled("androidx.compose.runtime:runtime-desktop:1.10.0") {
+    // Nebula 2.6's Compose UI calls staticCompositionLocalWithComputedDefaultOf (added in Compose Runtime 1.13.0).
+    bundled("androidx.compose.runtime:runtime-desktop:1.13.1") {
         exclude("org.jetbrains.kotlin")
         exclude("org.jetbrains.kotlinx", "kotlinx-coroutines-core")
         exclude("org.jetbrains.kotlinx", "kotlinx-coroutines-core-jvm")
@@ -292,6 +293,36 @@ configurations.named("include") {
         bundled.resolvedConfiguration.resolvedArtifacts.map { project.dependencies.create(it.moduleVersion.id.toString()) }
     })
 }
+
+val verifyStandaloneModIdentity = tasks.register("verifyStandaloneModIdentity") {
+    inputs.file("src/resources/fabric.mod.json")
+    doLast {
+        fun isOdinMod(json: Map<*, *>): Boolean =
+            json["id"] == "odin" || (json["provides"] as? List<*>)?.any { it == "odin" } == true
+
+        val metadata = groovy.json.JsonSlurper().parse(file("src/resources/fabric.mod.json")) as Map<*, *>
+        val depends = metadata["depends"] as? Map<*, *> ?: emptyMap<Any, Any>()
+        if ("odin" in depends.keys || isOdinMod(metadata)) {
+            throw GradleException("EngineerClient must not depend on, provide, or impersonate the Odin mod ID")
+        }
+
+        val odinArtifacts = configurations.getByName("runtimeClasspath").resolvedConfiguration.resolvedArtifacts.filter { artifact ->
+            val jar = artifact.file
+            if (!jar.isFile || !jar.name.endsWith(".jar")) return@filter false
+            ZipFile(jar).use { zip ->
+                val entry = zip.getEntry("fabric.mod.json") ?: return@use false
+                val nested = zip.getInputStream(entry).bufferedReader().use {
+                    groovy.json.JsonSlurper().parseText(it.readText()) as? Map<*, *>
+                } ?: return@use false
+                isOdinMod(nested)
+            }
+        }
+        if (odinArtifacts.isNotEmpty()) {
+            throw GradleException("Odin mod jar must not be nested: ${odinArtifacts.joinToString { it.moduleVersion.id.toString() }}")
+        }
+    }
+}
+tasks.named("processResources") { dependsOn(verifyStandaloneModIdentity) }
 
 extensions.configure<net.fabricmc.loom.api.LoomGradleExtensionAPI>("loom") {
     accessWidenerPath.set(file("src/resources/adm.accesswidener"))

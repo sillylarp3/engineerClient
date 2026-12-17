@@ -57,7 +57,7 @@ public final class GuiTextCache {
    }
 
    public static @Nullable FormattedCharSequence getOrShapeString(String text) {
-      if (!Aeterna.enabled || text.isEmpty()) {
+      if (!Aeterna.enabled || ModCompat.HAS_NEBULA || text.isEmpty()) {
          return null;
       }
       FormattedCharSequence cached = STRING_CACHE.get(text);
@@ -86,7 +86,7 @@ public final class GuiTextCache {
       int backgroundColor
    ) {
       // Polydium MixinPreparedTextCache already caches prepareText (content+identity, FontGeneration invalidation); double-caching + ObfuscationSniffSequence would break its identity fast path.
-      if (!Aeterna.enabled || ModCompat.HAS_POLYDIUM_TEXT_CACHE) {
+      if (!Aeterna.enabled || ModCompat.HAS_NEBULA || ModCompat.HAS_POLYDIUM_TEXT_CACHE) {
          return null;
       }
 

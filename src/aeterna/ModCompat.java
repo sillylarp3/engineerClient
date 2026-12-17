@@ -24,6 +24,7 @@ public final class ModCompat {
    public static final boolean HAS_BLOCK_ENTITY_MESHING_MOD = HAS_OBE || HAS_BBE;
    public static final boolean HAS_MORECULLING = FabricLoader.getInstance().isModLoaded("moreculling");
    public static final boolean HAS_GNETUM = FabricLoader.getInstance().isModLoaded("gnetum");
+   public static final boolean HAS_NEBULA = FabricLoader.getInstance().isModLoaded("nebula");
    public static final boolean HAS_POLYDIUM_TEXT_CACHE = detectPolydiumTextCache();
    private static final ClassValue<Field[]> COUNTERS = new ClassValue<>() {
       @Override

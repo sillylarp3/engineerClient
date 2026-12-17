@@ -22,7 +22,7 @@ public final class TranslucentOrderStats {
       UNKNOWN_TEXTURE = 6, LINEAR_FILTER = 7;
    public static final long[] DRAWS = new long[CLASSES.length];
    public static long classified;
-   private static int logged;
+   private static final boolean[] CLASS_LOGGED = new boolean[CLASSES.length];
 
    /** RenderType duck (RenderTypeOrderClassMixin): class cached per TextureAlpha.epoch. */
    public interface Holder {
@@ -100,8 +100,8 @@ public final class TranslucentOrderStats {
             }
          }
       }
-      if (cls != previous) {
-         logged++;
+      if (cls != previous && !CLASS_LOGGED[cls]) {
+         CLASS_LOGGED[cls] = true;
          io.github.aeterna.Aeterna.LOG.info("[P01][ORDER_CLASS] rt={} class={} texture={} maxAlphaBelowOpaque={}", rt, CLASSES[cls], texName,
             alpha == TextureAlpha.UNKNOWN ? "unknown" : alpha);
       }

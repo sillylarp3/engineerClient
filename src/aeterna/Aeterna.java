@@ -82,8 +82,12 @@ public final class Aeterna {
       }
 
       ClientPlayConnectionEvents.DISCONNECT.register((Disconnect)(handler, mc) -> {
-         clearAllCaches();
-         GpuRetainedPool.closeAll();
+         // Fabric may deliver disconnect on Netty. Cache teardown closes mapped GL buffers, so
+         // it must run on the client/render thread with an active OpenGL context.
+         mc.execute(() -> {
+            clearAllCaches();
+            GpuRetainedPool.closeAll();
+         });
       });
       ClientCommandRegistrationCallback.EVENT
          .register(

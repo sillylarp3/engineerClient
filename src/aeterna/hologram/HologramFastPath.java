@@ -3,6 +3,7 @@ package io.github.aeterna.hologram;
 import com.mojang.blaze3d.vertex.PoseStack;
 import io.github.aeterna.CacheHolder;
 import io.github.aeterna.Aeterna;
+import io.github.aeterna.ModCompat;
 import io.github.aeterna.RenderStateCache;
 import io.github.aeterna.culling.SpatialVisibilityCache;
 import io.github.aeterna.mixin.EntityRendererInvoker;
@@ -127,7 +128,7 @@ public final class HologramFastPath {
    }
 
    public static boolean isEligibleFlags(Entity entity, boolean alreadyCheckedEngineerHide) {
-      if (!Aeterna.enabled || !(entity instanceof ArmorStand stand)) {
+      if (!Aeterna.enabled || ModCompat.HAS_NEBULA || !(entity instanceof ArmorStand stand)) {
          return false;
       }
       CacheHolder holder = (CacheHolder)stand;

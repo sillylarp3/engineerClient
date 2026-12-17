@@ -655,7 +655,8 @@ public final class TerrainMdiRenderer {
    private static boolean fallback(int passIndex, int reason, long t0) {
       if (reason >= 0) {
          TerrainDrawStats.noteFallback(passIndex, reason);
-         if (reason != TerrainDrawStats.R_OFF && reason != TerrainDrawStats.R_COMPILING && TerrainDrawStats.logAllowed()) {
+         if (reason != TerrainDrawStats.R_OFF && reason != TerrainDrawStats.R_COMPILING
+               && TerrainDrawStats.shouldLogFallback(passIndex, reason) && TerrainDrawStats.logAllowed()) {
             Aeterna.LOG.warn("[TerrainDraw][Fallback] pass={} reason={} count={} detail={} pipelines={}", TerrainDrawStats.PASS_NAMES[passIndex],
                TerrainDrawStats.REASON_NAMES[reason], TerrainDrawStats.fallbacksByPass[passIndex][reason], TerrainMdiValidation.lastDetail,
                TerrainMdiPipelines.describe());

@@ -144,7 +144,9 @@ public final class RetainedTextEngine {
    }
 
    public static boolean isActive() {
-      return enabled && Aeterna.enabled;
+      // Nebula rewrites world-label text during the render pipeline. Keep our retained-mesh path
+      // out of that pipeline even when a caller bypasses NameTagReplay's vanilla fallback.
+      return enabled && Aeterna.enabled && !io.github.aeterna.ModCompat.HAS_NEBULA;
    }
 
    // ---------------------------------------------------------------- mesh

@@ -176,14 +176,12 @@ HARD="$PREV_HARD"; NOW="$PREV_NOW"
 NOTE="${MSG#ADM $ADM_VERSION: }"; NOTE="${NOTE%%. *}"; NOTE="${NOTE:0:160}"
 jq -n --arg v "$ADM_VERSION" --arg note "$NOTE" --arg hard "$HARD" --arg now "$NOW" '{version: $v, note: $note, hard: $hard, now: $now}' > "$PUB/.github/update.json"
 
-# Must build without the extras. Untracked compile-only jars (libs/, e.g. the Odin 26.3 port, which
-# CI downloads itself) are borrowed for the check and never committed.
+# Must build without the extras. The check uses only declared Gradle dependencies and tracked sources.
 # The compile check runs in a copy kept between runs (per branch), with the Gradle daemon: only
 # what changed since the last promote is recompiled, instead of the whole tree from cold.
 CHECK="${XDG_CACHE_HOME:-$HOME/.cache}/ec-promote/${BRANCH//\//_}"
 mkdir -p "$CHECK"
 rsync -a --delete --exclude .git --exclude build --exclude .gradle --exclude .kotlin --exclude libs "$PUB/" "$CHECK/"
-[ -d "$TEAM/libs" ] && rsync -a --delete "$TEAM/libs/" "$CHECK/libs/"
 (
   cd "$CHECK"
   export JAVA_HOME="$(dirname "$(dirname "$(readlink -f "$(command -v java)")")")"

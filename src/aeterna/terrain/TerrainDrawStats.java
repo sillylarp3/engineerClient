@@ -175,6 +175,19 @@ public final class TerrainDrawStats {
 
    private static int logBudget;
    private static long logWindowNs;
+   private static final boolean[][] FALLBACK_LOGGED = new boolean[PASSES][REASONS];
+
+   /** Keep a permanently unsupported backend from repeating the same warning on every terrain pass. */
+   public static boolean shouldLogFallback(int pass, int reason) {
+      if (reason != R_GL_BACKEND) {
+         return true;
+      }
+      if (FALLBACK_LOGGED[pass][reason]) {
+         return false;
+      }
+      FALLBACK_LOGGED[pass][reason] = true;
+      return true;
+   }
 
    /** Rate limit for structured log lines (Tunables.terrainLogLinesPerSecond, guessed). */
    public static boolean logAllowed() {

@@ -277,13 +277,14 @@ public final class RetainedHudCache {
    static final int BYPASS_HUD_HIDDEN = 6;
    static final int BYPASS_LOADING_SCREEN = 7;
    static final int BYPASS_HUD_EDITOR = 8;
-   static final String[] BYPASS_NAMES = {"none", "engineOff", "hudCachingOff", "gnetum", "stateVerifier", "noWorld", "hudHidden", "loadingScreen", "hudEditor"};
+   static final int BYPASS_NEBULA = 9;
+   static final String[] BYPASS_NAMES = {"none", "engineOff", "hudCachingOff", "gnetum", "stateVerifier", "noWorld", "hudHidden", "loadingScreen", "hudEditor", "nebula"};
    private static int currentBypass;
    private static String lastFreedReason = "-";
    private static long lastFreedBytes;
 
    static boolean isPersistentBypass(int reason) {
-      return reason == BYPASS_ENGINE_OFF || reason == BYPASS_HUD_CACHING_OFF || reason == BYPASS_GNETUM;
+      return reason == BYPASS_ENGINE_OFF || reason == BYPASS_HUD_CACHING_OFF || reason == BYPASS_GNETUM || reason == BYPASS_NEBULA;
    }
 
    // POV Previews (Mod HUDs) covering the screen this frame: vanilla HUD elements (except titles/subtitles) are routed to
@@ -2141,6 +2142,11 @@ public final class RetainedHudCache {
       }
       if (ModCompat.HAS_GNETUM) {
          return BYPASS_GNETUM;
+      }
+      // Nebula transforms HUD elements such as chat, scoreboard and tab list. Keep those live instead of capturing
+      // and replaying them through the retained HUD renderer, which duplicates/misplaces Nebula's render states.
+      if (ModCompat.HAS_NEBULA) {
+         return BYPASS_NEBULA;
       }
       if (StateVerifier.active) {
          return BYPASS_STATE_VERIFIER;

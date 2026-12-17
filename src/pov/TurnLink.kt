@@ -195,7 +195,9 @@ class TurnLink(
         val host = a.substring(0, i)
         val p = a.substring(i + 1).toInt()
         if (!Regex("\\d{1,3}(\\.\\d{1,3}){3}").matches(host) || p !in 1024..65535) return null
-        InetSocketAddress(InetAddress.ofLiteral(host), p)
+        val octets = host.split('.').map { it.toInt() }
+        if (octets.any { it !in 0..255 }) return null
+        InetSocketAddress(InetAddress.getByAddress(octets.map { it.toByte() }.toByteArray()), p)
     }.getOrNull()
 
     // Every t: retries/renewals (allocation, channels), occasional Binding, pings (faster until live), report relayed addr on change ("" = none).

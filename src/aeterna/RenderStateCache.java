@@ -459,7 +459,7 @@ public final class RenderStateCache {
    // extractNameTags wrap: false = keep the cached name tag / score text; distance and attachment are refreshed for this frame.
    public static boolean nameTagsDue(Entity entity, EntityRenderer<?, ?> renderer, EntityRenderState state) {
       Entry e = refreshing;
-      if (e == null || !Aeterna.entityAppearanceCache || shadowFull) {
+      if (e == null || !Aeterna.entityAppearanceCache || shadowFull || ModCompat.HAS_NEBULA) {
          return true;
       }
       if (poseOnlyRefresh) {

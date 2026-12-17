@@ -12,6 +12,7 @@ public final class AeternaMixinPlugin extends MixinAuditPlugin {
    private static final boolean HAS_SODIUM = MixinGate.sodiumOk();
    private static final boolean HAS_SODIUM_EXTRA = FabricLoader.getInstance().isModLoaded("sodium-extra");
    private static final boolean HAS_IMMEDIATELYFAST = FabricLoader.getInstance().isModLoaded("immediatelyfast");
+   private static final boolean HAS_NEBULA = FabricLoader.getInstance().isModLoaded("nebula");
    private static final boolean POLYDIUM_TEXT_CACHE = HAS_POLYDIUM && hasResource("org/polyfrost/polydium/client/perf/PreparedTextCache.class");
    private static final boolean POLYDIUM_ENTITY_RENDERER_CACHE = HAS_POLYDIUM && hasResource("org/polyfrost/polydium/mixin/client/perf/MixinEntityRendererCache.class");
    private static final boolean MORECULLING_SIGN_EMPTY = FabricLoader.getInstance().isModLoaded("moreculling")
@@ -29,7 +30,8 @@ public final class AeternaMixinPlugin extends MixinAuditPlugin {
       if (!apply) {
          MixinGate.skipped(mixinClassName, targetClassName, "polydiumTextCache=" + POLYDIUM_TEXT_CACHE + " polydiumEntityRendererCache="
             + POLYDIUM_ENTITY_RENDERER_CACHE + " polydiumPresentThread=" + POLYDIUM_PRESENT_THREAD + " sodiumInRange=" + HAS_SODIUM
-            + " sodiumExtra=" + HAS_SODIUM_EXTRA + " immediatelyFast=" + HAS_IMMEDIATELYFAST + " moreCulling=" + MORECULLING_SIGN_EMPTY, false);
+            + " sodiumExtra=" + HAS_SODIUM_EXTRA + " immediatelyFast=" + HAS_IMMEDIATELYFAST + " nebula=" + HAS_NEBULA
+            + " moreCulling=" + MORECULLING_SIGN_EMPTY, false);
       }
       return apply;
    }
@@ -69,7 +71,9 @@ public final class AeternaMixinPlugin extends MixinAuditPlugin {
       }
       if ("io.github.aeterna.mixin.RenderTypesTextSortMixin".equals(mixinClassName)
             || "io.github.aeterna.mixin.RenderTypeGroupReorderMixin".equals(mixinClassName)) {
-         return !HAS_IMMEDIATELYFAST;
+         // Both alter vanilla's immediate text/translucent ordering. Leave those pipelines to
+         // Nebula or ImmediatelyFast when either renderer is present.
+         return !HAS_IMMEDIATELYFAST && !HAS_NEBULA;
       }
       return true;
    }

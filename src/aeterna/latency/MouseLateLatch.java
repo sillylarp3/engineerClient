@@ -56,6 +56,8 @@ public final class MouseLateLatch {
    private static SDL_Event.@Nullable Buffer peepBuffer;
    private static long cachedWindowHandle;
    private static int cachedWindowId;
+   private static boolean peepEventsSupported = true;
+   private static boolean peepEventsWarningLogged;
 
    // Render-only turn preview snapshot (main/render thread only).
    private static boolean previewActive;
@@ -100,7 +102,7 @@ public final class MouseLateLatch {
 
    public static void beginPreview(Minecraft mc, boolean renderLevel) {
       endPreview();
-      if (!Aeterna.enabled || !enabled || !renderLevel || !mc.isWindowActive()) {
+      if (!Aeterna.enabled || !enabled || !peepEventsSupported || !renderLevel || !mc.isWindowActive()) {
          return;
       }
       LocalPlayer player = mc.player;
@@ -135,7 +137,7 @@ public final class MouseLateLatch {
       int rounds = 0;
       while (rounds++ < MAX_PEEP_ROUNDS) {
          buf.clear();
-         int n = SDLEvents.SDL_PeepEvents(buf, SDLEvents.SDL_GETEVENT, SDLEvents.SDL_EVENT_MOUSE_MOTION, SDLEvents.SDL_EVENT_MOUSE_MOTION);
+         int n = peepMouseMotionEvents(buf);
          if (n <= 0) {
             break;
          }
@@ -304,7 +306,7 @@ public final class MouseLateLatch {
     * or altered sensitivity.
     */
    public static void latchGuiMotion(Minecraft mc) {
-      if (!enabled || mc == null || !mc.isWindowActive() || mc.gui.screen() == null || mc.gui.overlay() != null) {
+      if (!enabled || !peepEventsSupported || mc == null || !mc.isWindowActive() || mc.gui.screen() == null || mc.gui.overlay() != null) {
          return;
       }
       MouseHandler mh = mc.mouseHandler;
@@ -324,7 +326,7 @@ public final class MouseLateLatch {
       int rounds = 0;
       while (rounds++ < MAX_PEEP_ROUNDS) {
          buf.clear();
-         int n = SDLEvents.SDL_PeepEvents(buf, SDLEvents.SDL_GETEVENT, SDLEvents.SDL_EVENT_MOUSE_MOTION, SDLEvents.SDL_EVENT_MOUSE_MOTION);
+         int n = peepMouseMotionEvents(buf);
          if (n <= 0) {
             break;
          }
@@ -346,6 +348,26 @@ public final class MouseLateLatch {
       if (moved) {
          guiFramesLatched++;
          mh.handleAccumulatedMovement();
+      }
+   }
+
+   private static int peepMouseMotionEvents(SDL_Event.Buffer buf) {
+      if (!peepEventsSupported) {
+         return 0;
+      }
+      try {
+         return SDLEvents.SDL_PeepEvents(buf, SDLEvents.SDL_GETEVENT, SDLEvents.SDL_EVENT_MOUSE_MOTION, SDLEvents.SDL_EVENT_MOUSE_MOTION);
+      } catch (RuntimeException ex) {
+         String message = ex.getMessage();
+         if (message == null || !message.startsWith("Unsupported arguments for SDL_PeepEvents:")) {
+            throw ex;
+         }
+         peepEventsSupported = false;
+         if (!peepEventsWarningLogged) {
+            peepEventsWarningLogged = true;
+            LOG.warn("SDL filtered mouse-event peeking is blocked by another runtime hook; disabling mouse late latch and leaving input to vanilla.");
+         }
+         return 0;
       }
    }
 

@@ -75,6 +75,12 @@ public final class NameTagReplay {
    public static boolean tryVisit(Object renderer, Submit submit, Text text, Font font, GlyphVisitor glyphRenderer) {
       capturing = null;
       capturingEntry = null;
+      // Nebula rewrites custom world-label text during rendering. Do not retain/replay glyphs from
+      // a sequence whose content may be supplied or mutated by that pipeline; let vanilla draw it.
+      if (ModCompat.HAS_NEBULA) {
+         clearIfastIfDirty(glyphRenderer);
+         return false;
+      }
       if (RetainedTextEngine.isActive() && tryRetained(submit, text, font)) {
          return true;
       }
